@@ -98,6 +98,11 @@ async function handleFiles(files) {
 
   subscriptions = detectSubscriptions(all);
   render();
+
+  // The big drop box isn't needed any more: swap it for a small button.
+  $("#drop").hidden = true;
+  $("#sample").parentElement.hidden = true;
+  $("#again").hidden = false;
 }
 
 // ---- Drawing the results ---------------------------------------------------
@@ -137,6 +142,13 @@ function renderRow(sub) {
     renderTotals();
   });
 
+  // A round badge with the first letter, coloured by the name,
+  // like the logos in a banking app.
+  const avatar = el("span", "avatar", sub.name.charAt(0).toUpperCase());
+  let hash = 0;
+  for (const ch of sub.name) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
+  avatar.style.setProperty("--hue", hash);
+
   const name = el("span", "name", sub.name);
   const tags = el("span", "tags");
   tags.append(el("span", "tag", sub.frequency.label));
@@ -147,9 +159,10 @@ function renderRow(sub) {
   }
 
   const amount = el("span", "amount", formatMoney(sub.amount, sub.currency));
-  const monthly = el("span", "monthly", formatMoney(sub.monthlyCost, sub.currency) + " /mo");
+  const monthly = el("span", "monthly", formatMoney(sub.monthlyCost, sub.currency));
+  monthly.append(el("span", "unit", " /mo"));
 
-  summary.append(check, name, tags, amount, monthly);
+  summary.append(check, avatar, name, tags, amount, monthly);
   row.append(summary);
 
   // Hidden part: details and every payment found.
@@ -210,6 +223,9 @@ async function loadSample() {
   handleFiles([new File([blob], "ubs-sample.csv")]);
 }
 $("#sample").addEventListener("click", loadSample);
+
+// "Load other files" opens the same file picker as the drop box.
+$("#again").addEventListener("click", () => input.click());
 
 // A link ending in "#demo" opens the app with the sample already loaded,
 // handy for showing it to someone (e.g. from the portfolio site).

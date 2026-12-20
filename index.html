@@ -6,7 +6,8 @@
   <title>Abos — find your subscriptions</title>
   <meta name="claude:search" content="A subscription finder: drop in a bank CSV export and it lists recurring payments with monthly and yearly totals. Dark, single-column tool with a drop zone, totals and a tickable list. Includes made-up sample data.">
   <meta name="description" content="Drop in a Swiss bank CSV export and see every recurring payment and what it costs per month. Runs in your browser; nothing is uploaded.">
-  <meta name="theme-color" content="#16181a">
+  <meta name="theme-color" content="#f1f2f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -26,10 +27,8 @@
       <strong>Drop your CSV files here</strong>
       <span>One file or many at once (e.g. one per month). Supported: UBS. More Swiss banks coming.</span>
     </label>
-    <p class="hint">
-      In UBS e-banking: Accounts → open the account → Transactions → Export → CSV. If UBS only lets you export one month at a time, export the last 13 months and drop all 13 files in together. Overlaps and duplicates are removed automatically.
-      <button id="sample" class="link" type="button">Or try it with sample data</button>
-    </p>
+    <button id="again" class="again" type="button" hidden>Load other files</button>
+    <p class="hint sample"><button id="sample" class="link" type="button">Try it with sample data</button></p>
 
     <p id="status" class="status" role="status"></p>
 

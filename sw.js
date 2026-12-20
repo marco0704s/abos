@@ -3,7 +3,7 @@
 // that is read directly by the page and never sent anywhere.
 
 // Change this name whenever you change a file, so browsers fetch the new version.
-const CACHE = "abos-v4";
+const CACHE = "abos-v5";
 
 const FILES = [
   "./",
