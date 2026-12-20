@@ -1,0 +1,144 @@
+/* style.css — one dark theme, kept short on purpose. */
+
+:root {
+  --bg: #16181a;
+  --surface: #1f2225;
+  --line: #2e3236;
+  --text: #e8e6e1;
+  --muted: #9a9890;
+  --accent: #e0a458; /* warm amber for numbers that matter */
+  --warn: #d9785f;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 20px 32px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 2.4rem;
+  letter-spacing: -0.02em;
+}
+
+.lead { margin: 0; font-size: 1.15rem; }
+.privacy, .hint, footer { color: var(--muted); font-size: 0.9rem; }
+
+a { color: var(--accent); }
+
+/* Drop zone */
+.drop {
+  display: block;
+  margin-top: 28px;
+  padding: 36px 20px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--surface); }
+.drop input { display: none; }
+.drop strong { display: block; font-size: 1.1rem; margin-bottom: 4px; }
+.drop span { color: var(--muted); font-size: 0.9rem; }
+
+button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.status { min-height: 1.5em; color: var(--muted); }
+.status.error { color: var(--warn); }
+
+/* Totals */
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+.totals > div {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.label { display: block; color: var(--muted); font-size: 0.85rem; }
+.big {
+  font-size: 1.6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+/* Subscription rows */
+.sub {
+  border-bottom: 1px solid var(--line);
+}
+.sub summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  grid-template-areas:
+    "check name amount monthly"
+    "check tags tags   tags";
+  gap: 2px 14px;
+  align-items: center;
+  padding: 12px 4px;
+  cursor: pointer;
+  list-style: none;
+}
+.sub summary::-webkit-details-marker { display: none; }
+.sub input { grid-area: check; width: 18px; height: 18px; accent-color: var(--accent); }
+.sub .name { grid-area: name; font-weight: 600; }
+.sub .tags { grid-area: tags; display: flex; flex-wrap: wrap; gap: 6px; }
+.sub .amount { grid-area: amount; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sub .monthly { grid-area: monthly; font-variant-numeric: tabular-nums; text-align: right; min-width: 8em; white-space: nowrap; }
+.sub .amount { white-space: nowrap; text-align: right; }
+.sub.off .name, .sub.off .monthly { color: var(--muted); text-decoration: line-through; }
+
+.tag {
+  font-size: 0.75rem;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--muted);
+}
+.tag.warn { color: var(--warn); }
+
+.info { padding: 0 4px 16px 36px; font-size: 0.9rem; color: var(--muted); }
+.info table { width: 100%; border-collapse: collapse; }
+.info td { padding: 4px 8px 4px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.info td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.empty { color: var(--muted); }
+
+footer { margin-top: 48px; }
+
+/* Phones: stack the totals and let rows wrap */
+@media (max-width: 560px) {
+  .totals { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .big { font-size: 1.25rem; }
+  .totals > div:last-child { grid-column: span 2; }
+  .sub summary {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "check name monthly"
+      "check tags amount";
+  }
+  .sub .monthly { min-width: 0; }
+}
