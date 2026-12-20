@@ -104,3 +104,15 @@ footer { text-align: center; }
 .hint.sample { text-align: center; }
 .again { display: block; margin: 20px auto 0; min-height: 44px; padding: 10px 20px; border: 0; border-radius: 99px; background: var(--card2); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
 .again:hover { background: var(--line); }
+.actions { display: flex; justify-content: center; margin: 4px 0 16px; }
+.pill { min-height: 44px; padding: 10px 20px; border: 0; border-radius: 99px; background: var(--card2); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.pill:hover { background: var(--line); }
+.pill.primary { background: var(--accent); color: #fff; }
+.card { background: var(--card); border-radius: 20px; padding: 16px 18px; margin-bottom: 12px; }
+.card p { margin: 0 0 12px; }
+.ask .pill { margin-right: 6px; }
+#changes h2 { margin: 0 0 6px; font-size: 1rem; }
+#changes ul { margin: 0; padding-left: 1.1em; }
+#changes li { margin: 4px 0; }
+#changes li.warn { color: var(--warn); font-weight: 600; }
+.center { text-align: center; }

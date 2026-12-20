@@ -48,19 +48,23 @@ function isCounted(sub) {
 
 // ---- Loading files ---------------------------------------------------------
 
-async function handleFiles(files) {
+// Every transaction loaded so far. When the user agreed to "remember",
+// this starts with what was saved last time.
+let allTransactions = [];
+
+async function handleFiles(files, isSample = false) {
   const status = $("#status");
   status.textContent = "";
   status.className = "status";
 
-  let all = [];
+  let fresh = [];
   let banks = new Set();
   try {
     for (const file of files) {
       const text = await readFileAsText(file);
       const { bank, transactions } = readBankCsv(text);
       banks.add(bank);
-      all = all.concat(transactions);
+      fresh = fresh.concat(transactions);
     }
   } catch (err) {
     status.textContent = err.message;
@@ -68,49 +72,69 @@ async function handleFiles(files) {
     return;
   }
 
-  // If the same period was exported twice, drop exact duplicates.
-  const seen = new Set();
-  all = all.filter((t) => {
-    const id = t.date.getTime() + "|" + t.amount + "|" + t.text;
-    if (seen.has(id)) return false;
-    seen.add(id);
-    return true;
-  });
-
-  if (all.length === 0) {
+  if (fresh.length === 0) {
     status.textContent = "The file was read, but no transactions were found in it.";
     status.className = "status error";
     return;
   }
 
-  const from = new Date(Math.min(...all.map((t) => t.date)));
-  const to = new Date(Math.max(...all.map((t) => t.date)));
-  const fileWord = files.length === 1 ? "1 file" : `${files.length} files`;
-  status.textContent =
-    `${[...banks].join(", ")}: read ${all.length} transactions from ${fileWord}, ` +
-    `${formatDate(from)} to ${formatDate(to)}.`;
+  // The sample is shown on its own: never mixed with or saved over real data.
+  const base = isSample ? [] : allTransactions;
+  const before = base.length ? detectSubscriptions(base) : [];
+  const merged = mergeTransactions(base, fresh);
+  const added = merged.length - base.length;
 
-  // Short exports can't show yearly payments; say so.
-  const months = (to - from) / (30.44 * DAY_MS);
-  if (months < 13) {
-    status.textContent += ` Tip: add files until you cover 13 months, so yearly payments show up too.`;
+  if (!isSample) {
+    allTransactions = merged;
+    if (getConsent() === "yes") saveTransactions(allTransactions);
   }
 
-  subscriptions = detectSubscriptions(all);
-  render();
+  const fileWord = files.length === 1 ? "1 file" : `${files.length} files`;
+  status.textContent =
+    `${[...banks].join(", ")}: read ${fresh.length} transactions from ${fileWord}` +
+    (base.length ? `, ${added} of them new.` : ".");
+
+  subscriptions = detectSubscriptions(merged);
+  render(merged);
+
+  // What changed since last time? Only makes sense if there was a "last time".
+  renderChanges(base.length ? describeChanges(before, subscriptions) : null);
+
+  // Ask once whether to remember the data on this device.
+  $("#remember").hidden = isSample || getConsent() !== null;
+}
+
+// Show what's already saved on this device, if anything.
+function showSaved() {
+  if (getConsent() !== "yes") return;
+  allTransactions = loadSavedTransactions();
+  if (allTransactions.length === 0) return;
+  subscriptions = detectSubscriptions(allTransactions);
+  render(allTransactions);
+  $("#status").textContent = "Showing your saved payments. Add your newest export to update.";
+}
+
+// ---- Drawing the results ---------------------------------------------------
+
+function render(transactions) {
+  const list = $("#list");
+  list.replaceChildren();
+  $("#results").hidden = false;
 
   // The big drop box isn't needed any more: swap it for a small button.
   $("#drop").hidden = true;
   $("#sample").parentElement.hidden = true;
   $("#again").hidden = false;
-}
+  $("#forget").hidden = getConsent() !== "yes";
 
-// ---- Drawing the results ---------------------------------------------------
-
-function render() {
-  const list = $("#list");
-  list.replaceChildren();
-  $("#results").hidden = false;
+  // Which period do we have? Short periods can't show yearly payments.
+  const from = new Date(Math.min(...transactions.map((t) => t.date)));
+  const to = new Date(Math.max(...transactions.map((t) => t.date)));
+  let period = `Covers ${formatDate(from)} to ${formatDate(to)}.`;
+  if ((to - from) / (30.44 * DAY_MS) < 13) {
+    period += " Add older exports until you cover 13 months, so yearly payments show up too.";
+  }
+  $("#period").textContent = period;
 
   if (subscriptions.length === 0) {
     list.append(el("p", "empty", "No recurring payments found in this file."));
@@ -187,6 +211,32 @@ function renderRow(sub) {
   return row;
 }
 
+// The "What changed" card. changes is null when there's nothing to compare.
+function renderChanges(changes) {
+  const box = $("#changes");
+  const list = $("#changes ul");
+  list.replaceChildren();
+  if (!changes) {
+    box.hidden = true;
+    return;
+  }
+  if (changes.length === 0) {
+    list.append(el("li", null, "Nothing new. Same subscriptions, same prices."));
+  }
+  for (const c of changes) {
+    const money = formatMoney(c.sub.amount, c.sub.currency);
+    let text;
+    if (c.kind === "new") text = `New: ${c.sub.name}, ${money} ${c.sub.frequency.label.toLowerCase()}`;
+    if (c.kind === "ended") text = `${c.sub.name} wasn't charged when expected. Cancelled?`;
+    if (c.kind === "price") {
+      const word = c.diff > 0 ? "up" : "down";
+      text = `${c.sub.name} went ${word} ${formatMoney(Math.abs(c.diff), c.sub.currency)} to ${money}`;
+    }
+    list.append(el("li", c.kind === "new" || (c.kind === "price" && c.diff > 0) ? "warn" : null, text));
+  }
+  box.hidden = false;
+}
+
 function renderTotals() {
   const counted = subscriptions.filter(isCounted);
   // Note: this adds amounts as CHF. Foreign-currency accounts are rare in a
@@ -220,16 +270,40 @@ drop.addEventListener("drop", (e) => {
 async function loadSample() {
   const res = await fetch("sample/ubs-sample.csv");
   const blob = await res.blob();
-  handleFiles([new File([blob], "ubs-sample.csv")]);
+  handleFiles([new File([blob], "ubs-sample.csv")], true);
 }
 $("#sample").addEventListener("click", loadSample);
 
 // "Load other files" opens the same file picker as the drop box.
 $("#again").addEventListener("click", () => input.click());
 
+// The "remember on this device?" question.
+$("#remember-yes").addEventListener("click", () => {
+  setConsent("yes");
+  saveTransactions(allTransactions);
+  $("#remember").hidden = true;
+  $("#forget").hidden = false;
+});
+$("#remember-no").addEventListener("click", () => {
+  setConsent("no");
+  $("#remember").hidden = true;
+});
+
+// Delete everything saved and start over.
+$("#forget").addEventListener("click", () => {
+  forgetEverything();
+  location.reload();
+});
+
+// Calendar reminders for everything that's counted in the total.
+$("#calendar").addEventListener("click", () => {
+  downloadCalendar(subscriptions.filter(isCounted));
+});
+
 // A link ending in "#demo" opens the app with the sample already loaded,
 // handy for showing it to someone (e.g. from the portfolio site).
 if (location.hash === "#demo") loadSample();
+else showSaved();
 
 // Register the service worker so the app works offline and can be installed.
 // (Service workers only run over https or on localhost, not from file://.)

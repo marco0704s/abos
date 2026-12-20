@@ -18,7 +18,7 @@
     <header>
       <h1>Abos</h1>
       <p class="lead">Drop in your bank's CSV export and see every recurring payment, with what it costs you per month.</p>
-      <p class="privacy">Your file is read in this browser tab and never uploaded. Close the tab and it's gone.</p>
+      <p class="privacy">Your file is read in this browser and never uploaded. If you like, Abos remembers your payments on this device only.</p>
     </header>
 
     <!-- The drop zone is a <label>, so clicking anywhere on it opens the file picker. -->
@@ -38,8 +38,27 @@
         <div><span class="label">Per year</span><span id="total-year" class="big">–</span></div>
         <div><span class="label">Subscriptions</span><span id="total-count" class="big">–</span></div>
       </div>
+      <div class="actions">
+        <button id="calendar" class="pill" type="button">Add reminders to calendar</button>
+      </div>
+
+      <!-- Asked once, after the first real file. -->
+      <div id="remember" class="card ask" hidden>
+        <p><strong>Remember these payments on this device?</strong><br>
+        Next time you only need to add the newest month, and Abos shows what changed. Nothing is uploaded.</p>
+        <button id="remember-yes" class="pill primary" type="button">Remember</button>
+        <button id="remember-no" class="pill" type="button">No thanks</button>
+      </div>
+
+      <div id="changes" class="card" hidden>
+        <h2>What changed</h2>
+        <ul></ul>
+      </div>
+
       <p class="hint">Untick anything that isn't a subscription. Click a row to see each payment.</p>
       <div id="list"></div>
+      <p id="period" class="hint"></p>
+      <p class="hint center"><button id="forget" class="link" type="button" hidden>Forget my saved data</button></p>
     </section>
 
     <footer>
@@ -51,6 +70,8 @@
   <script src="js/csv.js"></script>
   <script src="js/banks.js"></script>
   <script src="js/detect.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/calendar.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

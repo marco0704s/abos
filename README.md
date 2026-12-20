@@ -4,11 +4,13 @@ Find every subscription and recurring payment in your Swiss bank account, and se
 
 Drop in the CSV export from your e-banking. Abos looks for payments that repeat at a steady rhythm (weekly, monthly, quarterly, every six months, yearly) with a similar amount each time, and lists them with a monthly and yearly total.
 
+**Remember and compare:** if you allow it, Abos keeps your payments on your device. Next month, add just the newest export and it tells you what's new, what got more expensive and what stopped.
+
+**Calendar reminders:** one button downloads a calendar file with every subscription as a repeating event and a reminder two days before.
+
 **Your data never leaves your device.** The file is read by JavaScript in your browser tab. There is no server, no account and no tracking. The app can be installed and works offline.
 
-**Use it:** https://marco0704s.github.io/abos/ · **Demo with sample data:** https://marco0704s.github.io/abos/#demo
-
-![Screenshot](screenshot.png)
+Try it with sample data: open the app with `#demo` at the end of the address.
 
 ## Supported banks
 
@@ -28,6 +30,8 @@ E-banking → Accounts → open the account → Transactions → Export → CSV.
 | `js/csv.js` | Reads the file (UTF-8 or Windows-1252), splits it into rows, parses Swiss numbers and dates |
 | `js/banks.js` | One reader per bank: finds the header row and turns each line into a transaction |
 | `js/detect.js` | Groups payments by payee and checks the gaps between dates and the amounts |
+| `js/storage.js` | Remembers transactions on this device (only if you agree) and works out what changed |
+| `js/calendar.js` | Builds the .ics calendar file |
 | `js/app.js` | The page: drag and drop, the list, the totals |
 | `sw.js` | Service worker: caches the app so it runs offline |
 
@@ -49,7 +53,7 @@ Copy `UbsReader` in `js/banks.js`, change the column names to the ones in your b
 
 ## Privacy
 
-The only thing stored in your browser is the list of payees you unticked, so the choice is remembered. No amounts, no transactions.
+Nothing is ever uploaded. Abos asks before it saves anything; if you say yes, your transactions are kept in this browser's local storage on this device only. "Forget my saved data" deletes everything.
 
 ## Licence
 
