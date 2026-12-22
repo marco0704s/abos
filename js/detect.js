@@ -32,9 +32,18 @@ const NOISE_WORDS = new Set([
 // subscriptions, so we skip them (it removes things like a lunch that
 // happens to cost the same CHF 7.50 every time).
 const NOT_SUBSCRIPTION_CATEGORIES = new Set([
-  "lebensmittel", "restaurants & bars", "bargeldbezüge", "kontoüberträge",
-  "einzahlungen", "groceries", "restaurants", "cash withdrawals", "transfers",
+  "lebensmittel", "restaurants & bars", "restaurant", "restaurants", "bargeldbezüge", "bargeld",
+  "kontoüberträge", "einzahlungen", "groceries", "cash", "cash withdrawals", "transfers",
+  "alimentation", "alimentari",
 ]);
+
+// Some banks write categories as "Main // Sub" (PostFinance); check each part.
+function isNotSubscriptionCategory(category) {
+  return category
+    .toLowerCase()
+    .split("//")
+    .some((part) => NOT_SUBSCRIPTION_CATEGORIES.has(part.trim()));
+}
 
 // Turn a payee text into a short grouping key, e.g.
 // "NETFLIX.COM; Los Gatos 866-579-7172" -> "netflix".
@@ -58,7 +67,9 @@ function displayName(merchant) {
   s = s.split(/\s+CH\s+/)[0];
   if (s === s.toUpperCase()) {
     // ALL CAPS looks shouty; turn "NETFLIX.COM" into "Netflix.com".
-    s = s.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+    s = s.toLowerCase().replace(/(^|[\s(])[^\s(]/g, (c) => c.toUpperCase());
+    // Company endings look wrong in title case: "Ag" -> "AG", "Gmbh" -> "GmbH".
+    s = s.replace(/\b(Ag|Sa|Ab|Gmbh)\b/g, (w) => ({ Ag: "AG", Sa: "SA", Ab: "AB", Gmbh: "GmbH" })[w]);
   }
   // Payment services put the real shop after a "*": "PAYPAL *SPOTIFY*P4A3"
   // becomes "Spotify (via PayPal)".
@@ -205,7 +216,7 @@ function detectSubscriptions(transactions) {
   const groups = new Map();
   for (const t of transactions) {
     if (t.amount >= 0) continue; // ignore money coming in
-    if (t.category && NOT_SUBSCRIPTION_CATEGORIES.has(t.category.toLowerCase())) continue;
+    if (t.category && isNotSubscriptionCategory(t.category)) continue;
     const key = merchantKey(t.merchant);
     if (!key) continue;
     if (!groups.has(key)) groups.set(key, []);

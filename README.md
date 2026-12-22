@@ -16,8 +16,15 @@ Try it with sample data: open the app with `#demo` at the end of the address.
 
 | Bank | Status |
 | --- | --- |
-| UBS | Supported: the transaction export with categories (checked against a real file, Dec 2026) and the older e-banking layouts |
-| PostFinance, Raiffeisen, ZKB, Revolut, Neon | Planned |
+| UBS | Supported, checked against a real export (Dec 2026). Older e-banking layouts too |
+| PostFinance | Supported (e-finance export, 2016 and 2024+ layouts, DE/FR/IT/EN, and the credit card export). Built from published samples, not yet checked against a real file |
+| ZKB | Supported (2009 to 2026 layouts). Built from published descriptions, not yet checked against a real file |
+| Raiffeisen | Supported (2018–2024 and 2026 layouts). Built from published descriptions, not yet checked against a real file |
+| Revolut | Supported (account statement CSV). Only completed payments count; currency exchanges are skipped |
+| Neon | Supported (CSV export). Built from published samples |
+| Other banks | Best effort: any CSV with a date, a description and an amount column, e.g. `Datum;Buchungstext;Betrag;Valuta` |
+
+Have an export from one of the "not yet checked" banks? Opening an issue with the header line and a few lines with made-up names and amounts helps a lot.
 
 ### How to export from UBS
 
