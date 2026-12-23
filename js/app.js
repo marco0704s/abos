@@ -27,9 +27,10 @@ function el(tag, className, text) {
 }
 
 // ---- State -----------------------------------------------------------------
-// All data lives only in memory while the page is open. The only thing saved
-// in the browser is the list of payees the user unticked, so that choice is
-// remembered next time. No amounts or transactions are stored.
+// Data lives in memory while the page is open. Small choices are kept in the
+// browser so they're remembered next time: the payees the user unticked, the
+// ones marked "could cancel", and which bank was picked. Transactions are only
+// saved if the user says yes (see storage.js).
 
 let subscriptions = [];
 const EXCLUDED_KEY = "abos.excluded";
@@ -37,6 +38,13 @@ const excluded = new Set(JSON.parse(localStorage.getItem(EXCLUDED_KEY) || "[]"))
 
 function saveExcluded() {
   localStorage.setItem(EXCLUDED_KEY, JSON.stringify([...excluded]));
+}
+
+// "What if I cancel?": payees the user marked as ones they could live without.
+const CANCEL_KEY = "abos.cancel";
+const toCancel = new Set(JSON.parse(localStorage.getItem(CANCEL_KEY) || "[]"));
+function saveToCancel() {
+  localStorage.setItem(CANCEL_KEY, JSON.stringify([...toCancel]));
 }
 
 // Is this subscription counted in the total?
@@ -61,8 +69,10 @@ async function handleFiles(files, isSample = false) {
   let banks = new Set();
   try {
     for (const file of files) {
-      const text = await readFileAsText(file);
-      const { bank, transactions } = readBankCsv(text);
+      // PDFs go to the PDF reader, everything else is treated as CSV.
+      const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+      if (isPdf) status.textContent = "Reading the PDF…";
+      const { bank, transactions } = isPdf ? await readBankPdf(file) : readBankCsv(await readFileAsText(file));
       banks.add(bank);
       fresh = fresh.concat(transactions);
     }
@@ -116,12 +126,17 @@ function showSaved() {
 
 // ---- Drawing the results ---------------------------------------------------
 
+// The transactions currently on screen (real or sample), for redrawing.
+let lastShown = [];
+
 function render(transactions) {
+  lastShown = transactions;
   const list = $("#list");
   list.replaceChildren();
   $("#results").hidden = false;
 
   // The big drop box isn't needed any more: swap it for a small button.
+  $("#bank-step").hidden = true;
   $("#drop").hidden = true;
   $("#sample").parentElement.hidden = true;
   $("#again").hidden = false;
@@ -178,6 +193,24 @@ function renderRow(sub) {
   const amount = el("span", "amount", formatMoney(sub.amount, sub.currency));
   const monthly = el("span", "monthly", formatMoney(sub.monthlyCost, sub.currency));
   monthly.append(el("span", "unit", " /mo"));
+
+  // "Could cancel" toggle for the "What if I cancel?" savings line.
+  const cancel = el("button", "cancel", toCancel.has(sub.key) ? "✓ Could cancel" : "Could cancel?");
+  cancel.type = "button";
+  cancel.setAttribute("aria-pressed", toCancel.has(sub.key));
+  row.classList.toggle("cancelling", toCancel.has(sub.key));
+  cancel.addEventListener("click", (e) => {
+    e.preventDefault(); // a button inside <summary> would otherwise open the row
+    if (toCancel.has(sub.key)) toCancel.delete(sub.key);
+    else toCancel.add(sub.key);
+    saveToCancel();
+    const on = toCancel.has(sub.key);
+    cancel.textContent = on ? "✓ Could cancel" : "Could cancel?";
+    cancel.setAttribute("aria-pressed", on);
+    row.classList.toggle("cancelling", on);
+    renderTotals();
+  });
+  tags.append(cancel);
 
   summary.append(check, name, tags, amount, monthly);
   row.append(summary);
@@ -238,7 +271,68 @@ function renderTotals() {
   $("#total-month").textContent = formatMoney(monthly);
   $("#total-year").textContent = formatMoney(monthly * 12);
   $("#total-count").textContent = String(counted.length);
+
+  // What would cancelling the marked ones save?
+  const marked = counted.filter((s) => toCancel.has(s.key));
+  const saving = marked.reduce((sum, s) => sum + s.monthlyCost, 0);
+  $("#savings").hidden = marked.length === 0;
+  if (marked.length) {
+    const what = marked.length === 1 ? marked[0].name : `these ${marked.length}`;
+    $("#savings-text").textContent =
+      `Cancel ${what} and you'd save ${formatMoney(saving)} a month, ` +
+      `${formatMoney(saving * 12)} a year. You'd pay ${formatMoney(monthly - saving)} a month.`;
+  }
 }
+
+// ---- Step 1: which bank? ---------------------------------------------------
+// What each bank's export looks like and where to find it. "checked" means
+// tested with a real export; the others are built from published examples.
+const BANKS = [
+  { id: "ubs", name: "UBS", files: "CSV or PDF", checked: true,
+    how: "In UBS e-banking, open the account, go to the list of transactions and use Export. CSV works best; the PDF statement works too." },
+  { id: "postfinance", name: "PostFinance", files: "CSV",
+    how: "In PostFinance e-finance, open the account's transactions and export them as CSV." },
+  { id: "zkb", name: "ZKB", files: "CSV",
+    how: "In ZKB eBanking, open the account's bookings and export them as CSV." },
+  { id: "raiffeisen", name: "Raiffeisen", files: "CSV",
+    how: "In Raiffeisen e-banking, open the account's bookings and export them as CSV." },
+  { id: "revolut", name: "Revolut", files: "CSV",
+    how: "In the Revolut app, open your account, choose Statement and pick the Excel/CSV format." },
+  { id: "neon", name: "Neon", files: "CSV",
+    how: "In the Neon app, open your account statement and export it as CSV." },
+  { id: "other", name: "Another bank", files: "CSV",
+    how: "Abos tries any CSV that has a date, a description and an amount column. If it can't read your file, it will say so." },
+];
+const BANK_KEY = "abos.bank";
+
+function chooseBank(id) {
+  const bank = BANKS.find((b) => b.id === id);
+  if (!bank) return;
+  localStorage.setItem(BANK_KEY, id);
+  document.querySelectorAll("#banks button").forEach((b) => b.setAttribute("aria-checked", b.dataset.id === id));
+
+  let tip = bank.how + " Export 13 months or more, so yearly payments show up too.";
+  if (!bank.checked && id !== "other") tip += ` (${bank.name} support is new and hasn't been tested with a real export yet.)`;
+  $("#bank-tip").textContent = tip;
+  $("#bank-tip").hidden = false;
+
+  $("#drop-title").textContent = `2 · Drop your ${id === "other" ? "" : bank.name + " "}export here`;
+  $("#drop-note").textContent = `${bank.files}. One file or many at once.`;
+  $("#drop").hidden = false;
+}
+
+// Draw one button per bank.
+for (const bank of BANKS) {
+  const b = el("button", "bank", bank.name);
+  b.type = "button";
+  b.dataset.id = bank.id;
+  b.setAttribute("role", "radio");
+  b.setAttribute("aria-checked", "false");
+  b.addEventListener("click", () => chooseBank(bank.id));
+  $("#banks").append(b);
+}
+// Returning visitors: pick the bank they chose last time.
+chooseBank(localStorage.getItem(BANK_KEY));
 
 // ---- Wiring up the page ----------------------------------------------------
 
@@ -280,6 +374,13 @@ $("#remember-yes").addEventListener("click", () => {
 $("#remember-no").addEventListener("click", () => {
   setConsent("no");
   $("#remember").hidden = true;
+});
+
+// Clear all "could cancel" marks.
+$("#savings-clear").addEventListener("click", () => {
+  toCancel.clear();
+  saveToCancel();
+  render(lastShown);
 });
 
 // Delete everything saved and start over.

@@ -3,7 +3,7 @@
 // that is read directly by the page and never sent anywhere.
 
 // Change this name whenever you change a file, so browsers fetch the new version.
-const CACHE = "abos-v8";
+const CACHE = "abos-v9";
 
 const FILES = [
   "./",
@@ -15,6 +15,9 @@ const FILES = [
   "js/detect.js",
   "js/storage.js",
   "js/calendar.js",
+  "js/pdf.js",
+  "vendor/pdfjs/pdf.min.mjs",
+  "vendor/pdfjs/pdf.worker.min.mjs",
   "js/app.js",
   "icons/icon.svg",
   "icons/icon-192.png",

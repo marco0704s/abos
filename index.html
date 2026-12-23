@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Abos — find your subscriptions</title>
-  <meta name="claude:search" content="A subscription finder: drop in a bank CSV export and it lists recurring payments with monthly and yearly totals. Dark, single-column tool with a drop zone, totals and a tickable list. Includes made-up sample data.">
+  <meta name="claude:search" content="A subscription finder for Swiss bank accounts: pick your bank, drop in its CSV or PDF export, and see recurring payments with monthly and yearly totals, plus what you would save by cancelling some. Calm stone and sage single-column tool. Includes made-up sample data.">
   <meta name="description" content="Drop in a Swiss bank CSV export and see every recurring payment and what it costs per month. Runs in your browser; nothing is uploaded.">
   <meta name="theme-color" content="#f1f0eb" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
@@ -21,14 +21,21 @@
 
     <header>
       <h1>Find every subscription hiding in your bank export.</h1>
-      <p class="privacy">Drop in your bank's CSV file and see what repeats, with what it costs you per month. Your file is read in this browser and never uploaded.</p>
+      <p class="privacy">Drop in your bank's export and see what repeats, with what it costs you per month. Your file is read in this browser and never uploaded.</p>
     </header>
 
-    <!-- The drop zone is a <label>, so clicking anywhere on it opens the file picker. -->
-    <label id="drop" class="drop">
-      <input id="file" type="file" accept=".csv,text/csv" multiple>
-      <strong>Drop your CSV files here</strong>
-      <span>One file or many at once. Works with UBS, PostFinance, ZKB, Raiffeisen, Revolut and Neon, and tries its best with other banks.</span>
+    <!-- Step 1: which bank? Makes clear which banks work, and shows how to export. -->
+    <div id="bank-step">
+      <p class="step">1 · Which bank is your account with?</p>
+      <div id="banks" class="banks" role="radiogroup" aria-label="Your bank"></div>
+      <p id="bank-tip" class="tip" hidden></p>
+    </div>
+
+    <!-- Step 2: the drop zone. It's a <label>, so clicking anywhere on it opens the file picker. -->
+    <label id="drop" class="drop" hidden>
+      <input id="file" type="file" accept=".csv,text/csv,.pdf,application/pdf" multiple>
+      <strong id="drop-title">2 · Drop your export here</strong>
+      <span id="drop-note">One file or many at once.</span>
     </label>
     <button id="again" class="again" type="button" hidden>Load other files</button>
     <p class="hint sample"><button id="sample" class="link" type="button">Try it with sample data →</button></p>
@@ -41,6 +48,12 @@
         <div><span class="label">Per year</span><span id="total-year" class="big">–</span></div>
         <div><span class="label">Subscriptions</span><span id="total-count" class="big">–</span></div>
       </div>
+      <!-- "What if I cancel?": shows when at least one row is marked -->
+      <div id="savings" class="savings" hidden>
+        <p><span id="savings-text"></span></p>
+        <button id="savings-clear" class="link" type="button">Clear</button>
+      </div>
+
       <div class="actions">
         <button id="calendar" class="pill" type="button">Add reminders to calendar</button>
       </div>
@@ -58,7 +71,7 @@
         <ul></ul>
       </div>
 
-      <p class="hint">Untick anything that isn't a subscription. Click a row to see each payment.</p>
+      <p class="hint">Untick anything that isn't a subscription. Mark the ones you could cancel to see what you'd save. Click a row to see each payment.</p>
       <div id="list"></div>
       <p id="period" class="hint"></p>
       <p class="hint center"><button id="forget" class="link" type="button" hidden>Forget my saved data</button></p>
@@ -75,6 +88,7 @@
   <script src="js/detect.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/calendar.js"></script>
+  <script src="js/pdf.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -37,6 +37,18 @@ header { padding-block: clamp(48px, 10vh, 110px) 36px; }
 h1 { font-size: clamp(32px, 4.6vw, 52px); font-weight: 500; letter-spacing: -.025em; line-height: 1.12; max-width: 18ch; }
 .privacy { margin-top: 20px; color: var(--muted); max-width: 36em; }
 
+/* ---- Step 1: bank buttons ---- */
+.step { font-weight: 500; margin-bottom: 12px; }
+.banks { display: flex; flex-wrap: wrap; gap: 8px; }
+.bank {
+  min-height: 44px; padding: 10px 18px; border: 1px solid var(--line); border-radius: 99px;
+  background: none; color: inherit; font: inherit; cursor: pointer; transition: border-color .2s, background-color .2s;
+}
+.bank:hover { border-color: currentColor; }
+.bank[aria-checked="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tip { margin: 14px 0 28px; color: var(--muted); font-size: .92rem; max-width: 40em; }
+#bank-step { margin-bottom: 8px; }
+
 /* ---- Drop zone ---- */
 .drop {
   display: block; padding: 40px 28px; border: 1px dashed var(--muted); border-radius: 22px;
@@ -75,6 +87,15 @@ button.link:hover { color: var(--sage-ink); }
 
 .actions { display: flex; gap: 8px; margin-bottom: 36px; }
 
+/* ---- "What if I cancel?" ---- */
+.savings { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; padding: 16px 18px; margin-bottom: 24px;
+  border-radius: 16px; background: color-mix(in srgb, var(--sage) 18%, var(--bg)); }
+.savings p { flex: 1 1 20em; font-weight: 500; }
+.cancel { background: none; border: 0; padding: 0 0 0 4px; font: inherit; font-size: .85rem; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.cancel:hover { color: var(--ink); }
+.cancel[aria-pressed="true"] { color: var(--sage-ink); font-weight: 500; text-decoration: none; }
+.sub.cancelling .monthly { color: var(--sage-ink); }
+
 /* ---- Remember / What changed: plain blocks between two lines ---- */
 .card { border-top: 1px solid var(--line); padding: 22px 0; }
 .card p { margin-bottom: 14px; max-width: 36em; }
@@ -103,7 +124,7 @@ button.link:hover { color: var(--sage-ink); }
 .sub .name { grid-area: name; font-size: clamp(18px, 2vw, 22px); font-weight: 500; letter-spacing: -.01em; line-height: 1.25; overflow-wrap: anywhere; }
 .sub .tags { grid-area: tags; display: flex; flex-wrap: wrap; gap: 0 6px; }
 .tag { color: var(--muted); font-size: .85rem; }
-.tag + .tag::before { content: "· "; }
+.tag + .tag::before, .tag + .cancel::before { content: "· "; }
 .tag.warn { color: var(--warn); }
 .sub .monthly { grid-area: monthly; text-align: right; white-space: nowrap; font-weight: 500; font-variant-numeric: tabular-nums; }
 .sub .unit { color: var(--muted); font-weight: 400; font-size: .85rem; }

@@ -2,9 +2,11 @@
 
 Find every subscription and recurring payment in your Swiss bank account, and see what they cost per month.
 
-Drop in the CSV export from your e-banking. Abos looks for payments that repeat at a steady rhythm (weekly, monthly, quarterly, every six months, yearly) with a similar amount each time, and lists them with a monthly and yearly total.
+Pick your bank, then drop in the CSV export from your e-banking (or, for UBS, the PDF statement). Abos looks for payments that repeat at a steady rhythm (weekly, monthly, quarterly, every six months, yearly) with a similar amount each time, and lists them with a monthly and yearly total.
 
 **Remember and compare:** if you allow it, Abos keeps your payments on your device. Next month, add just the newest export and it tells you what's new, what got more expensive and what stopped.
+
+**What if I cancel?** Mark the subscriptions you could live without and see what you'd save per month and per year.
 
 **Calendar reminders:** one button downloads a calendar file with every subscription as a repeating event and a reminder two days before.
 
@@ -16,7 +18,7 @@ Try it with sample data: open the app with `#demo` at the end of the address.
 
 | Bank | Status |
 | --- | --- |
-| UBS | Supported, checked against a real export (Dec 2026). Older e-banking layouts too |
+| UBS | Supported, checked against a real export (Dec 2026). Older e-banking layouts too. The PDF statement ("Kontobewegungen") works as well; note UBS limits a PDF to 500 bookings |
 | PostFinance | Supported (e-finance export, 2016 and 2024+ layouts, DE/FR/IT/EN, and the credit card export). Built from published samples, not yet checked against a real file |
 | ZKB | Supported (2009 to 2026 layouts). Built from published descriptions, not yet checked against a real file |
 | Raiffeisen | Supported (2018–2024 and 2026 layouts). Built from published descriptions, not yet checked against a real file |
@@ -39,6 +41,7 @@ E-banking → Accounts → open the account → Transactions → Export → CSV.
 | `js/detect.js` | Groups payments by payee and checks the gaps between dates and the amounts |
 | `js/storage.js` | Remembers transactions on this device (only if you agree) and works out what changed |
 | `js/calendar.js` | Builds the .ics calendar file |
+| `js/pdf.js` | Reads UBS PDF statements with pdf.js (loaded only when a PDF is dropped) |
 | `js/app.js` | The page: drag and drop, the list, the totals |
 | `sw.js` | Service worker: caches the app so it runs offline |
 
@@ -64,4 +67,4 @@ Nothing is ever uploaded. Abos asks before it saves anything; if you say yes, yo
 
 ## Licence
 
-MIT
+MIT. Includes [pdf.js](https://mozilla.github.io/pdf.js/) by Mozilla (Apache 2.0) in `vendor/pdfjs/`.
