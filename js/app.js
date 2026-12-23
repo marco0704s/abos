@@ -166,13 +166,6 @@ function renderRow(sub) {
     renderTotals();
   });
 
-  // A round badge with the first letter, coloured by the name,
-  // like the logos in a banking app.
-  const avatar = el("span", "avatar", sub.name.charAt(0).toUpperCase());
-  let hash = 0;
-  for (const ch of sub.name) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
-  avatar.style.setProperty("--hue", hash);
-
   const name = el("span", "name", sub.name);
   const tags = el("span", "tags");
   tags.append(el("span", "tag", sub.frequency.label));
@@ -186,7 +179,7 @@ function renderRow(sub) {
   const monthly = el("span", "monthly", formatMoney(sub.monthlyCost, sub.currency));
   monthly.append(el("span", "unit", " /mo"));
 
-  summary.append(check, avatar, name, tags, amount, monthly);
+  summary.append(check, name, tags, amount, monthly);
   row.append(summary);
 
   // Hidden part: details and every payment found.
