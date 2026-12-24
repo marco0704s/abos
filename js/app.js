@@ -131,8 +131,6 @@ let lastShown = [];
 
 function render(transactions) {
   lastShown = transactions;
-  const list = $("#list");
-  list.replaceChildren();
   $("#results").hidden = false;
 
   // The big drop box isn't needed any more: swap it for a small button.
@@ -151,18 +149,26 @@ function render(transactions) {
   }
   $("#period").textContent = period;
 
-  if (subscriptions.length === 0) {
-    list.append(el("p", "empty", "No recurring payments found in this file."));
-  }
+  // Two lists: subscriptions first, fixed costs (rent, insurance...) below.
+  const fixed = subscriptions.filter(isFixed);
+  const cancellable = subscriptions.filter((s) => !isFixed(s));
+  $("#list").replaceChildren(...cancellable.map(renderRow));
+  $("#fixed-list").replaceChildren(...fixed.map(renderRow));
+  $("#fixed").hidden = fixed.length === 0;
 
-  for (const sub of subscriptions) {
-    list.append(renderRow(sub));
+  if (cancellable.length === 0) {
+    const what = fixed.length ? "No subscriptions found, only fixed costs." : "No recurring payments found in this file.";
+    $("#list").append(el("p", "empty", what));
   }
   renderTotals();
 }
 
+// How many payments an opened row shows before "Show all".
+const PAYMENTS_SHOWN = 4;
+
 function renderRow(sub) {
   const row = el("details", "sub" + (isCounted(sub) ? "" : " off"));
+  row.dataset.key = sub.key;
   const summary = el("summary");
 
   // Checkbox: include this one in the total or not.
@@ -195,10 +201,11 @@ function renderRow(sub) {
   monthly.append(el("span", "unit", " /mo"));
 
   // "Could cancel" toggle for the "What if I cancel?" savings line.
+  // Fixed costs don't get one: nobody cancels their rent to save money.
   const cancel = el("button", "cancel", toCancel.has(sub.key) ? "✓ Could cancel" : "Could cancel?");
   cancel.type = "button";
   cancel.setAttribute("aria-pressed", toCancel.has(sub.key));
-  row.classList.toggle("cancelling", toCancel.has(sub.key));
+  row.classList.toggle("cancelling", !isFixed(sub) && toCancel.has(sub.key));
   cancel.addEventListener("click", (e) => {
     e.preventDefault(); // a button inside <summary> would otherwise open the row
     if (toCancel.has(sub.key)) toCancel.delete(sub.key);
@@ -210,12 +217,12 @@ function renderRow(sub) {
     row.classList.toggle("cancelling", on);
     renderTotals();
   });
-  tags.append(cancel);
+  if (!isFixed(sub)) tags.append(cancel);
 
   summary.append(check, name, tags, amount, monthly);
   row.append(summary);
 
-  // Hidden part: details and every payment found.
+  // Hidden part: details, the newest payments and a way to switch group.
   const info = el("div", "info");
   info.append(
     el(
@@ -226,13 +233,46 @@ function renderRow(sub) {
         : `Last paid ${formatDate(sub.lastDate)}. Next one expected around ${formatDate(sub.nextDate)}.`
     )
   );
+  const newestFirst = [...sub.payments].reverse();
+  // The bank's own text, once. It's nearly the same for every payment.
+  info.append(el("p", "bank-text", `On your statement: ${newestFirst[0].text}`));
+
   const table = el("table");
-  for (const p of [...sub.payments].reverse()) {
-    const tr = el("tr");
-    tr.append(el("td", null, formatDate(p.date)), el("td", null, p.text), el("td", "num", formatMoney(p.amount, p.currency)));
-    table.append(tr);
-  }
+  const addPayments = (payments) => {
+    for (const p of payments) {
+      const tr = el("tr");
+      tr.append(el("td", null, formatDate(p.date)), el("td", "num", formatMoney(Math.abs(p.amount), p.currency)));
+      table.append(tr);
+    }
+  };
+  addPayments(newestFirst.slice(0, PAYMENTS_SHOWN));
   info.append(table);
+
+  const buttons = el("div", "info-buttons");
+  if (newestFirst.length > PAYMENTS_SHOWN) {
+    const more = el("button", "link", `Show all ${newestFirst.length} payments`);
+    more.type = "button";
+    more.addEventListener("click", () => {
+      addPayments(newestFirst.slice(PAYMENTS_SHOWN));
+      more.remove();
+    });
+    buttons.append(more);
+  }
+
+  // For when the app guessed the group wrong.
+  const move = el("button", "link", isFixed(sub) ? "Move to subscriptions" : "Move to fixed costs");
+  move.type = "button";
+  move.addEventListener("click", () => {
+    switchGroup(sub);
+    render(lastShown);
+    // Follow the row to its new place.
+    const moved = [...document.querySelectorAll(".sub")].find((r) => r.dataset.key === sub.key);
+    moved.scrollIntoView({ block: "center" });
+    moved.querySelector("summary").focus({ preventScroll: true });
+  });
+  buttons.append(move);
+
+  info.append(buttons);
   row.append(info);
   return row;
 }
@@ -264,13 +304,17 @@ function renderChanges(changes) {
 }
 
 function renderTotals() {
-  const counted = subscriptions.filter(isCounted);
+  // The big number is only what could be cancelled. Fixed costs get their own total.
+  const counted = subscriptions.filter((s) => isCounted(s) && !isFixed(s));
+  const fixed = subscriptions.filter((s) => isCounted(s) && isFixed(s));
   // Note: this adds amounts as CHF. Foreign-currency accounts are rare in a
   // single export; mixing currencies is a later improvement.
   const monthly = counted.reduce((sum, s) => sum + s.monthlyCost, 0);
   $("#total-month").textContent = formatMoney(monthly);
   $("#total-year").textContent = formatMoney(monthly * 12);
   $("#total-count").textContent = String(counted.length);
+  const fixedMonthly = fixed.reduce((sum, s) => sum + s.monthlyCost, 0);
+  $("#total-fixed").textContent = formatMoney(fixedMonthly);
 
   // What would cancelling the marked ones save?
   const marked = counted.filter((s) => toCancel.has(s.key));
@@ -280,7 +324,7 @@ function renderTotals() {
     const what = marked.length === 1 ? marked[0].name : `these ${marked.length}`;
     $("#savings-text").textContent =
       `Cancel ${what} and you'd save ${formatMoney(saving)} a month, ` +
-      `${formatMoney(saving * 12)} a year. You'd pay ${formatMoney(monthly - saving)} a month.`;
+      `${formatMoney(saving * 12)} a year. Your subscriptions would then cost ${formatMoney(monthly - saving)} a month.`;
   }
 }
 

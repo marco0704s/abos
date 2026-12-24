@@ -2,7 +2,9 @@
 
 Find every subscription and recurring payment in your Swiss bank account, and see what they cost per month.
 
-Pick your bank, then drop in the CSV export from your e-banking (or, for UBS, the PDF statement). Abos looks for payments that repeat at a steady rhythm (weekly, monthly, quarterly, every six months, yearly) with a similar amount each time, and lists them with a monthly and yearly total.
+Pick your bank, then drop in the CSV export from your e-banking (or, for UBS, the PDF statement). Abos looks for payments that repeat at a steady rhythm (weekly, monthly, every two months, quarterly, every six months, yearly) with a similar amount each time, and lists them with a monthly and yearly total.
+
+**Fixed costs apart:** rent, insurance, electricity and taxes repeat too, but you can't just cancel them. Abos lists them separately, so the big number shows only what you could change. Guessed wrong? Open the row and move it.
 
 **Remember and compare:** if you allow it, Abos keeps your payments on your device. Next month, add just the newest export and it tells you what's new, what got more expensive and what stopped.
 
@@ -39,6 +41,7 @@ E-banking → Accounts → open the account → Transactions → Export → CSV.
 | `js/csv.js` | Reads the file (UTF-8 or Windows-1252), splits it into rows, parses Swiss numbers and dates |
 | `js/banks.js` | One reader per bank: finds the header row and turns each line into a transaction |
 | `js/detect.js` | Groups payments by payee and checks the gaps between dates and the amounts |
+| `js/fixed.js` | Tells fixed costs (rent, insurance, electricity) apart from subscriptions |
 | `js/storage.js` | Remembers transactions on this device (only if you agree) and works out what changed |
 | `js/calendar.js` | Builds the .ics calendar file |
 | `js/pdf.js` | Reads UBS PDF statements with pdf.js (loaded only when a PDF is dropped) |
@@ -67,4 +70,4 @@ Nothing is ever uploaded. Abos asks before it saves anything; if you say yes, yo
 
 ## Licence
 
-MIT. Includes [pdf.js](https://mozilla.github.io/pdf.js/) by Mozilla (Apache 2.0) in `vendor/pdfjs/`.
+MIT. Includes [pdf.js](https://mozilla.github.io/pdf.js/) by Mozilla (Apache 2.0) in `vendor/pdfjs/` and the font [Inter Tight](https://github.com/rsms/inter-tight) (SIL Open Font License) in `fonts/`.

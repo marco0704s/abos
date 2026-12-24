@@ -11,8 +11,6 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -44,7 +42,7 @@
 
     <section id="results" hidden>
       <div class="totals">
-        <div><span class="label">Per month</span><span id="total-month" class="big">–</span></div>
+        <div><span class="label">Subscriptions per month</span><span id="total-month" class="big">–</span></div>
         <div><span class="label">Per year</span><span id="total-year" class="big">–</span></div>
         <div><span class="label">Subscriptions</span><span id="total-count" class="big">–</span></div>
       </div>
@@ -71,8 +69,18 @@
         <ul></ul>
       </div>
 
-      <p class="hint">Untick anything that isn't a subscription. Mark the ones you could cancel to see what you'd save. Click a row to see each payment.</p>
-      <div id="list"></div>
+      <p class="hint">Mark the ones you could cancel to see what you'd save. Untick anything that shouldn't count. Click a row to see its payments or move it to fixed costs.</p>
+      <div id="list" class="list"></div>
+
+      <!-- Rent, insurance, electricity...: found too, but kept out of the big number. -->
+      <section id="fixed" hidden>
+        <div class="group-head">
+          <h2>Fixed costs</h2>
+          <p><span id="total-fixed" class="big">–</span><span class="unit"> /mo</span></p>
+        </div>
+        <p class="hint">Rent, insurance, electricity and similar. Not part of the total above.</p>
+        <div id="fixed-list" class="list"></div>
+      </section>
       <p id="period" class="hint"></p>
       <p class="hint center"><button id="forget" class="link" type="button" hidden>Forget my saved data</button></p>
     </section>
@@ -86,6 +94,7 @@
   <script src="js/csv.js"></script>
   <script src="js/banks.js"></script>
   <script src="js/detect.js"></script>
+  <script src="js/fixed.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/calendar.js"></script>
   <script src="js/pdf.js"></script>

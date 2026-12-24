@@ -7,7 +7,7 @@
 // when the network fails do we answer from the saved copy.
 
 // Change this name when the list of files changes.
-const CACHE = "abos-v10";
+const CACHE = "abos-v11";
 
 const FILES = [
   "./",
@@ -17,10 +17,13 @@ const FILES = [
   "js/csv.js",
   "js/banks.js",
   "js/detect.js",
+  "js/fixed.js",
   "js/storage.js",
   "js/calendar.js",
   "js/pdf.js",
   "js/app.js",
+  "fonts/inter-tight-latin.woff2",
+  "fonts/inter-tight-latin-ext.woff2",
   "vendor/pdfjs/pdf.min.mjs",
   "vendor/pdfjs/pdf.worker.min.mjs",
   "icons/icon.svg",
