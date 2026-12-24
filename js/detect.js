@@ -46,6 +46,12 @@ function isNotSubscriptionCategory(category) {
     .some((part) => NOT_SUBSCRIPTION_CATEGORIES.has(part.trim()));
 }
 
+// Not every export has categories (the UBS PDF doesn't), so we also look at the
+// name. Eating out and haircuts can repeat at the same price, but nobody has to
+// cancel them. \p{L} means "any letter", so only whole words match.
+const NOT_SUBSCRIPTION_NAMES =
+  /(?<!\p{L})(cafeteria|caf[eé]|mensa|kantine|restaurant|ristorante|pizzeria|kebab|take ?away|bäckerei|barber|barbershop|coiffeur|coiffure|hairdresser)(?!\p{L})/iu;
+
 // Turn a payee text into a short grouping key, e.g.
 // "NETFLIX.COM; Los Gatos 866-579-7172" -> "netflix".
 function merchantKey(merchant) {
@@ -218,6 +224,7 @@ function detectSubscriptions(transactions) {
   for (const t of transactions) {
     if (t.amount >= 0) continue; // ignore money coming in
     if (t.category && isNotSubscriptionCategory(t.category)) continue;
+    if (NOT_SUBSCRIPTION_NAMES.test(t.merchant || "")) continue;
     const key = merchantKey(t.merchant);
     if (!key) continue;
     if (!groups.has(key)) groups.set(key, []);
