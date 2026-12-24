@@ -14,6 +14,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const FREQUENCIES = [
   { id: "weekly", label: "Weekly", days: 7, tolerance: 2, perYear: 52 },
   { id: "monthly", label: "Monthly", days: 30.44, tolerance: 5, perYear: 12 },
+  { id: "bimonthly", label: "Every 2 months", days: 60.88, tolerance: 7, perYear: 6 },
   { id: "quarterly", label: "Quarterly", days: 91.3, tolerance: 10, perYear: 4 },
   { id: "halfyearly", label: "Every 6 months", days: 182.6, tolerance: 15, perYear: 2 },
   { id: "yearly", label: "Yearly", days: 365.25, tolerance: 20, perYear: 1 },
