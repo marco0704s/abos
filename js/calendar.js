@@ -8,6 +8,7 @@
 const RRULES = {
   weekly: "FREQ=WEEKLY",
   monthly: "FREQ=MONTHLY",
+  bimonthly: "FREQ=MONTHLY;INTERVAL=2",
   quarterly: "FREQ=MONTHLY;INTERVAL=3",
   halfyearly: "FREQ=MONTHLY;INTERVAL=6",
   yearly: "FREQ=YEARLY",
