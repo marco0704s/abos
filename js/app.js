@@ -319,6 +319,7 @@ function chooseBank(id) {
   $("#drop-title").textContent = `2 · Drop your ${id === "other" ? "" : bank.name + " "}export here`;
   $("#drop-note").textContent = `${bank.files}. One file or many at once.`;
   $("#drop").hidden = false;
+  $("#sample").parentElement.hidden = false; // the sample link also waits for the bank choice
 }
 
 // Draw one button per bank.
@@ -403,5 +404,19 @@ else showSaved();
 // (Service workers only run over https or on localhost, not from file://.)
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   // .catch: some places (like previews inside other sites) don't allow it; the app still works.
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  // updateViaCache "none": always check sw.js itself on the server, not in the browser's cache.
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+
+  // When a new version of the service worker takes over (e.g. right after an
+  // update), reload once so the page shows the new files instead of old ones.
+  // Not on the very first visit, when there was no service worker before.
+  if (navigator.serviceWorker.controller) {
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      // Don't throw away results someone is looking at; they get the update next visit.
+      if (reloaded || !$("#results").hidden) return;
+      reloaded = true;
+      location.reload();
+    });
+  }
 }
