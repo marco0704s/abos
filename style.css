@@ -2,6 +2,18 @@
    stone and sage by day, charcoal at night (follows the device setting),
    Inter Tight, calm thin lines instead of boxes and shadows. */
 
+/* The font ships with the app, so opening it doesn't contact anyone else. */
+@font-face {
+  font-family: "Inter Tight"; font-weight: 100 900; font-display: swap;
+  src: url("fonts/inter-tight-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face { /* more accents, e.g. for Polish or Turkish names */
+  font-family: "Inter Tight"; font-weight: 100 900; font-display: swap;
+  src: url("fonts/inter-tight-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f1f0eb, #111110);
@@ -106,7 +118,12 @@ button.link:hover { color: var(--sage-ink); }
 #changes li.warn { color: var(--warn); }
 
 /* ---- The list: rows like the contact list on the portfolio ---- */
-#list { border-top: 1px solid var(--line); margin-top: 10px; }
+.list { border-top: 1px solid var(--line); margin-top: 10px; }
+#fixed { margin-top: 64px; }
+.group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.group-head h2 { font-size: clamp(22px, 2.6vw, 28px); font-weight: 500; letter-spacing: -.015em; }
+.group-head p { font-weight: 500; white-space: nowrap; padding-right: 12px; }
+#fixed .hint { margin-top: 4px; }
 .sub { border-bottom: 1px solid var(--line); position: relative; }
 /* a sage band sweeps in from the left on hover */
 .sub::before {
@@ -127,13 +144,16 @@ button.link:hover { color: var(--sage-ink); }
 .tag + .tag::before, .tag + .cancel::before { content: "· "; }
 .tag.warn { color: var(--warn); }
 .sub .monthly { grid-area: monthly; text-align: right; white-space: nowrap; font-weight: 500; font-variant-numeric: tabular-nums; }
-.sub .unit { color: var(--muted); font-weight: 400; font-size: .85rem; }
+.sub .unit, .group-head .unit { color: var(--muted); font-weight: 400; font-size: .85rem; }
 .sub .amount { grid-area: amount; text-align: right; white-space: nowrap; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
 .sub.off .name, .sub.off .monthly { color: var(--muted); text-decoration: line-through; }
 
 .info { position: relative; padding: 0 12px 20px 48px; color: var(--muted); font-size: .9rem; }
 .info table { width: 100%; border-collapse: collapse; margin-top: 8px; }
 .info td { padding: 6px 8px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.bank-text { margin-top: 4px; overflow-wrap: anywhere; }
+.info-buttons { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 8px; }
+.info-buttons .link { min-height: 44px; }
 .info td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .empty { color: var(--muted); padding: 20px 0; }
 
@@ -143,6 +163,7 @@ footer a:hover { color: var(--ink); }
 
 @media (max-width: 600px) {
   .sub .unit { display: none; }
+  .group-head p { padding-right: 4px; }
   .sub summary { padding-inline: 4px; }
   .info { padding-left: 40px; }
 }
