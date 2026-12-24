@@ -48,7 +48,7 @@ E-banking → Accounts → open the account → Transactions → Export → CSV.
 | `js/app.js` | The page: drag and drop, the list, the totals |
 | `sw.js` | Service worker: caches the app so it runs offline |
 
-A payee counts as recurring when at least two thirds of the gaps between payments match one rhythm, and at least two thirds of the amounts are within 25% of the usual amount. That keeps Netflix in and grocery shopping out. If that fails, a looser test accepts "about one payment a month" (real phone bills arrive on different days). Payments are grouped by brand (the first word, or the shop after a PayPal/SumUp prefix), and a merchant that bills several prices, like Apple, is also checked one price at a time. Bank categories such as groceries and restaurants are skipped. If the next payment is overdue at the end of the file, it is marked "Probably ended" and left out of the total.
+A payee counts as recurring when at least two thirds of the gaps between payments match one rhythm, and at least two thirds of the amounts are within 25% of the usual amount. That keeps Netflix in and grocery shopping out. If that fails, a looser test accepts "about one payment a month" (real phone bills arrive on different days). Payments are grouped by brand (the first word, or the shop after a PayPal/SumUp prefix), and a merchant that bills several prices, like Apple, is also checked one price at a time. Bank categories such as groceries and restaurants are skipped, and so are names like "Cafeteria" or "Coiffeur". If the next payment is overdue at the end of the file, it is marked "Probably ended" and left out of the total.
 
 ## Run it locally
 

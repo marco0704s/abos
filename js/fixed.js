@@ -12,10 +12,10 @@
 
 const FIXED_MONTHLY_COST = 500;
 
-// Parts of words: "versicherung" also matches "Versicherungen" and
-// "Krankenversicherung".
+// Parts of words: "versicher" also matches "Versicherungen", "Krankenversicherung"
+// and names the bank cuts off, like "Muster Versicherun".
 const FIXED_WORD_PARTS = [
-  "versicherung", "assurance", "assicurazion", "insurance", "krankenkasse",
+  "versicher", "assurance", "assicurazion", "insurance", "krankenkasse",
   "elektrizität", "stadtwerk", "wasserwerk", "wasserversorgung", "gemeindewerk", "energie",
   "strassenverkehrsamt", "steueramt", "steuerverwaltung", "hypothek", "liegenschaft",
 ];
